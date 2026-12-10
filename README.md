@@ -92,7 +92,7 @@ Name | Value
 
 ## 成功了
 
-工作流的计划触发时间设置为北京时间每天6:30。GitHub Actions的定时任务可能因平台排队而延迟，实际运行时间不是严格固定的。tieba.yml 中的 workflow-keepalive job 会自动保持该定时工作流处于启用状态。
+当前已关闭自动定时签到，不会每天自动运行。需要签到时，在 `Actions -> Daily Tieba Sign-In -> Run workflow` 中手动触发。
 
 签到结果会发送到所有已配置的通知渠道。
 

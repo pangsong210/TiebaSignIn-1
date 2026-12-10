@@ -2,8 +2,6 @@ name: Daily Tieba Sign-In
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '30 22 * * *'  # UTC 22:30 = 北京时间次日 06:30
 
 jobs:
   signin:
@@ -29,11 +27,4 @@ jobs:
           WECHAT_WEBHOOK_KEY: ${{ secrets.WECHAT_WEBHOOK_KEY }}
         run: python run.py
 
-  workflow-keepalive:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - uses: liskin/gh-workflow-keepalive@v1
 
