@@ -1,6 +1,7 @@
 """Aggregate notification channels.
 
 Supported channels:
+- ntfy: account-free HTTP notifications for the ntfy app or web.
 - WxPusher SPT: free personal notifications without creating an application.
 - PushPlus: personal WeChat via an official account.
 - ServerChan: personal WeChat via the ServerChan service account.
@@ -19,6 +20,37 @@ logger = logging.getLogger(__name__)
 PUSHPLUS_URL = "https://www.pushplus.plus/send"
 SERVERCHAN_URL = "https://sctapi.ftqq.com/{sendkey}.send"
 WXPUSHER_URL = "https://wxpusher.zjiecode.com/api/send/message/simple-push"
+
+
+def send_ntfy(content: str, title: str = "贴吧签到结果") -> bool:
+    """Send an account-free notification to an ntfy topic."""
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        return False
+
+    server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").strip().rstrip("/")
+    headers = {
+        "Title": title,
+        "Tags": "tieba",
+        "Content-Type": "text/plain; charset=utf-8",
+    }
+    access_token = os.environ.get("NTFY_TOKEN", "").strip()
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
+
+    try:
+        response = requests.post(
+            f"{server}/{topic}",
+            data=content.encode("utf-8"),
+            headers=headers,
+            timeout=10,
+        )
+        response.raise_for_status()
+        logger.info("ntfy推送成功")
+        return True
+    except Exception as exc:
+        logger.error("ntfy推送异常: %s", exc)
+        return False
 
 
 def send_wxpusher(content: str, title: str = "贴吧签到结果") -> bool:
@@ -114,6 +146,9 @@ def send_serverchan(content: str, title: str = "贴吧签到结果") -> bool:
 def send_all(content: str, title: str = "贴吧签到结果") -> bool:
     """Send through every configured channel and report whether any succeeded."""
     results: dict[str, bool] = {}
+
+    if os.environ.get("NTFY_TOPIC", "").strip():
+        results["ntfy"] = send_ntfy(content, title)
 
     if os.environ.get("WXPUSHER_SPT", "").strip():
         results["WxPusher SPT"] = send_wxpusher(content, title)

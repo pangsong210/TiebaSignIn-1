@@ -1,134 +1,85 @@
-<div align="center"> 
+<div align="center">
 <h1 align="center">贴吧签到助手</h1>
 <img src="https://img.shields.io/github/issues/LuoSue/TiebaSignIn-1?color=green">
 <img src="https://img.shields.io/github/stars/LuoSue/TiebaSignIn-1?color=yellow">
 <img src="https://img.shields.io/github/forks/LuoSue/TiebaSignIn-1?color=orange">
 <img src="https://img.shields.io/github/license/LuoSue/TiebaSignIn-1?color=ff69b4">
-<img src="https://img.shields.io/github/languages/code-size/LuoSue/TiebaSignIn-1?color=blueviolet">
 </div>
 
 # 简介
 
-用的是手机端的接口，签到经验更多，用户只需要填写`BDUSS`即可，使用Github Actions自动签到。
+使用手机端接口完成贴吧签到，只需要配置 `BDUSS`。签到结果通过免费的 `ntfy` 推送到手机或浏览器，不需要注册、不需要认证、不需要申请 Token。
 
 # 功能
 
-+ 贴吧自动签到
-+ 签到结果推送到个人微信（PushPlus或ServerChan）
-+ 兼容企业微信群机器人通知
++ 贴吧手动签到
++ 签到结果免费推送
++ GitHub Actions 手动触发
 
 # 使用方法
 
-## 1.fork本项目
-### 必须检查的仓库设置
+## 1. Fork 本项目
 
-1. 确保 `Settings -> Actions -> General` 中 Actions 处于启用状态。`tieba.yml` 中的 `workflow-keepalive` job 已配置 `actions: write` 权限，无需授予仓库 `Read and write permissions`。
+确保 `Settings -> Actions -> General` 中的 Actions 已启用，并确认仓库没有被 Archived。
 
-2. 确保仓库没有被 Archived（Settings -> General -> Danger Zone: Archive repository）。
+## 2. 获取 BDUSS
 
-## 2.获取BDUSS
-
-在网页中登录上贴吧，然后按下`F12`打开调试模式，在`cookie`中找到`BDUSS`，并复制其`Value`值。
+在网页中登录贴吧，按 `F12` 打开开发者工具，在 Cookie 中找到 `BDUSS` 并复制其值。
 
 ![](./assets/获取BDUSS.gif)
 
-## 3.将BDUSS添加到仓库的Secrets中
+## 3. 添加 BDUSS
+
+打开仓库的 `Settings -> Secrets and variables -> Actions -> New repository secret`：
 
 Name | Value
 -|-
-BDUSS | xxxxxxxxxxx
-
-将上一步骤获取到的`BDUSS`粘贴到`Secrets`中
+`BDUSS` | 刚才复制的 BDUSS
 
 ![](./assets/添加BDUSS.gif)
 
-## 4.配置个人微信通知
+## 4. 配置免费通知
 
-推荐使用WxPusher SPT。官方提供免费的个人推送，不需要创建应用：
+ntfy 的主题名同时充当频道地址，因此请创建一个较长的随机主题，例如：
 
-1. 打开 [WxPusher SPT说明](https://wxpusher.zjiecode.com/docs/spt.html)，扫描页面中的官方二维码。
-2. 按提示获取以`SPT_`开头的个人令牌。
-3. 安装并登录WxPusher客户端；如需微信提醒，按页面提示绑定启用微信ClawBot。
-4. 新增仓库Secret：
-
-Name | Value
--|-
-`WXPUSHER_SPT` | WxPusher个人令牌，以`SPT_`开头
-
-ServerChan也可以作为备用渠道：
-
-1. 打开 [ServerChan](https://sct.ftqq.com/)，使用微信扫码登录。
-2. 按提示关注并绑定方糖服务号。
-3. 复制页面显示的SendKey。
-4. 在仓库 `Settings → Secrets and variables → Actions → New repository secret` 中新增：
-
-Name | Value
--|-
-`SERVERCHAN_SENDKEY` | ServerChan的SendKey
-
-如果ServerChan额度不够或已有PushPlus账户，也可以配置PushPlus：
-
-1. 打开 [PushPlus](https://www.pushplus.plus/)，使用微信扫码登录。
-2. 完成页面要求的认证并关注提示的微信公众号。
-3. 复制个人Token并新增仓库Secret：
-
-Name | Value
--|-
-`PUSHPLUS_TOKEN` | PushPlus个人Token
-
-同时配置多个渠道时，程序会向每个渠道都发送。原有企业微信群机器人仍可使用：
-
-Name | Value
--|-
-`WECHAT_WEBHOOK_KEY` | 企业微信群机器人Webhook地址中`key=`后面的部分
-
-## 5.开启actions
-
-默认`actions`是处于禁止的状态，需要手动开启。
-
-![](./assets/开启actions.gif)
-
-## 6.第一次运行actions
-
-+ 自己提交一次`push`。
-
-将`run.txt`中的`flag`由`0`改为`1`
-
-```patch
-- flag: 0
-+ flag: 1
+```text
+tieba-pangsong-7f3d8a91c2
 ```
 
-![](./assets/运行结果.gif)
+1. 在手机安装 ntfy App，或者打开 [ntfy Web](https://ntfy.sh/)。
+2. 在 App 中选择 `Subscribe to topic`，输入上面创建的随机主题。
+3. 在浏览器中访问 `https://ntfy.sh/你的主题名`，也能查看消息。
+4. 在 GitHub 仓库新增 Secret：
 
-## 成功了
+Name | Value
+-|-
+`NTFY_TOPIC` | 你创建的随机主题名
 
-当前已关闭自动定时签到，不会每天自动运行。需要签到时，在 `Actions -> Daily Tieba Sign-In -> Run workflow` 中手动触发。
+第一次使用时，请在手机系统中允许 ntfy 发送通知。
 
-签到结果会发送到所有已配置的通知渠道。
+> 主题名相当于接收密码，不要使用 `tieba`、`signin` 等容易猜到的名称。ntfy 免费公共主题没有账号认证，也不要发送包含密码、Token 等敏感信息的消息。
 
-## 2026-9-11
+## 5. 运行签到
 
-+ 增加了推送签到结果到企业微信群机器人功能
+进入 `Actions -> Daily Tieba Sign-In -> Run workflow`，手动运行一次。
 
-## 2026-5-30
+签到完成后，结果会发送到已订阅的 ntfy 主题。
 
-+ 代码重构
+# 兼容通知渠道
 
-+ 修改 API 以及签到策略
+程序仍兼容以下渠道，不需要全部配置：
 
-## 2020-11-01
+Name | Value
+-|-
+`WXPUSHER_SPT` | WxPusher 个人令牌
+`SERVERCHAN_SENDKEY` | ServerChan SendKey
+`PUSHPLUS_TOKEN` | PushPlus Token
+`WECHAT_WEBHOOK_KEY` | 企业微信群机器人 Key
 
-+ 代码重构
+配置多个渠道时，程序会逐一发送。
 
-+ 修改签到策略
+# 注意事项
 
-大大提高一次运行，贴吧签到的成功率，基本很少的贴吧会签到失败。
-
-+ 去除多用户的支持
-
-+ 增加支持server酱推送，可以推送至微信
-
-## 2020-10-19
-
-~~增加支持多账户签到，每个账号的`BDUSS`使用`&&`分割，具体格式如下。~~
++ 当前已关闭自动定时签到，只在手动触发时运行。
++ ntfy 免注册频道是公开频道，请务必使用长随机主题名。
++ ntfy 是手机 App 或网页通知，不会直接发送到普通个人微信。
