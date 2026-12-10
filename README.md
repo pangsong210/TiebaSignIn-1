@@ -44,26 +44,26 @@ BDUSS | xxxxxxxxxxx
 
 ## 4.配置个人微信通知
 
-推荐使用PushPlus：
+推荐使用ServerChan，个人微信扫码绑定后不需要安装App，每天有5条免费额度：
 
-1. 打开 [PushPlus](https://www.pushplus.plus/)，使用微信扫码登录。
-2. 在PushPlus页面复制个人Token。
-3. 关注PushPlus提示的微信公众号，否则无法收到消息。
+1. 打开 [ServerChan](https://sct.ftqq.com/)，使用微信扫码登录。
+2. 按提示关注并绑定方糖服务号。
+3. 复制页面显示的SendKey。
 4. 在仓库 `Settings → Secrets and variables → Actions → New repository secret` 中新增：
 
 Name | Value
 -|-
-`PUSHPLUS_TOKEN` | PushPlus页面显示的个人Token
+`SERVERCHAN_SENDKEY` | ServerChan的SendKey
 
-也可以改用ServerChan：
+如果ServerChan额度不够或已有PushPlus账户，也可以配置PushPlus：
 
-1. 打开 [ServerChan](https://sct.ftqq.com/)，使用微信扫码登录并绑定。
-2. 复制SendKey。
-3. 新增仓库Secret：
+1. 打开 [PushPlus](https://www.pushplus.plus/)，使用微信扫码登录。
+2. 完成页面要求的认证并关注提示的微信公众号。
+3. 复制个人Token并新增仓库Secret：
 
 Name | Value
 -|-
-`SERVERCHAN_SENDKEY` | ServerChan的SendKey
+`PUSHPLUS_TOKEN` | PushPlus个人Token
 
 同时配置多个渠道时，程序会向每个渠道都发送。原有企业微信群机器人仍可使用：
 
