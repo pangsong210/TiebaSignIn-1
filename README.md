@@ -44,7 +44,18 @@ BDUSS | xxxxxxxxxxx
 
 ## 4.配置个人微信通知
 
-推荐使用ServerChan，个人微信扫码绑定后不需要安装App，每天有5条免费额度：
+推荐使用WxPusher SPT。官方提供免费的个人推送，不需要创建应用：
+
+1. 打开 [WxPusher SPT说明](https://wxpusher.zjiecode.com/docs/spt.html)，扫描页面中的官方二维码。
+2. 按提示获取以`SPT_`开头的个人令牌。
+3. 安装并登录WxPusher客户端；如需微信提醒，按页面提示绑定启用微信ClawBot。
+4. 新增仓库Secret：
+
+Name | Value
+-|-
+`WXPUSHER_SPT` | WxPusher个人令牌，以`SPT_`开头
+
+ServerChan也可以作为备用渠道：
 
 1. 打开 [ServerChan](https://sct.ftqq.com/)，使用微信扫码登录。
 2. 按提示关注并绑定方糖服务号。

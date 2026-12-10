@@ -1,6 +1,7 @@
 """Aggregate notification channels.
 
 Supported channels:
+- WxPusher SPT: free personal notifications without creating an application.
 - PushPlus: personal WeChat via an official account.
 - ServerChan: personal WeChat via the ServerChan service account.
 - WeCom group robot: preserved for existing repository users.
@@ -17,6 +18,38 @@ logger = logging.getLogger(__name__)
 
 PUSHPLUS_URL = "https://www.pushplus.plus/send"
 SERVERCHAN_URL = "https://sctapi.ftqq.com/{sendkey}.send"
+WXPUSHER_URL = "https://wxpusher.zjiecode.com/api/send/message/simple-push"
+
+
+def send_wxpusher(content: str, title: str = "贴吧签到结果") -> bool:
+    """Send a free personal notification through WxPusher SPT."""
+    spt = os.environ.get("WXPUSHER_SPT", "").strip()
+    if not spt:
+        return False
+
+    payload = {
+        "spt": spt,
+        "summary": title,
+        "content": content,
+        "contentType": 3,
+    }
+
+    try:
+        response = requests.post(WXPUSHER_URL, json=payload, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        if data.get("code") != 1000:
+            logger.error(
+                "WxPusher推送失败: code=%s msg=%s",
+                data.get("code"),
+                data.get("msg"),
+            )
+            return False
+        logger.info("WxPusher个人通知推送成功")
+        return True
+    except Exception as exc:
+        logger.error("WxPusher推送异常: %s", exc)
+        return False
 
 
 def send_pushplus(content: str, title: str = "贴吧签到结果") -> bool:
@@ -81,6 +114,9 @@ def send_serverchan(content: str, title: str = "贴吧签到结果") -> bool:
 def send_all(content: str, title: str = "贴吧签到结果") -> bool:
     """Send through every configured channel and report whether any succeeded."""
     results: dict[str, bool] = {}
+
+    if os.environ.get("WXPUSHER_SPT", "").strip():
+        results["WxPusher SPT"] = send_wxpusher(content, title)
 
     if os.environ.get("PUSHPLUS_TOKEN", "").strip():
         results["PushPlus"] = send_pushplus(content, title)
