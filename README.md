@@ -14,7 +14,8 @@
 # 功能
 
 + 贴吧自动签到
-+ 签到结果通过企业微信群机器人推送到企业微信群
++ 签到结果推送到个人微信（PushPlus或ServerChan）
++ 兼容企业微信群机器人通知
 
 # 使用方法
 
@@ -41,13 +42,34 @@ BDUSS | xxxxxxxxxxx
 
 ![](./assets/添加BDUSS.gif)
 
-## 4.将WECHAT_WEBHOOK_KEY添加到仓库的Secrets中
+## 4.配置个人微信通知
+
+推荐使用PushPlus：
+
+1. 打开 [PushPlus](https://www.pushplus.plus/)，使用微信扫码登录。
+2. 在PushPlus页面复制个人Token。
+3. 关注PushPlus提示的微信公众号，否则无法收到消息。
+4. 在仓库 `Settings → Secrets and variables → Actions → New repository secret` 中新增：
 
 Name | Value
 -|-
-WECHAT_WEBHOOK_KEY | 企业微信群机器人 Webhook 地址里 key= 后面那一段
+`PUSHPLUS_TOKEN` | PushPlus页面显示的个人Token
 
-在你 fork 的仓库 Settings → Secrets and variables → Actions → New repository secret 加一条
+也可以改用ServerChan：
+
+1. 打开 [ServerChan](https://sct.ftqq.com/)，使用微信扫码登录并绑定。
+2. 复制SendKey。
+3. 新增仓库Secret：
+
+Name | Value
+-|-
+`SERVERCHAN_SENDKEY` | ServerChan的SendKey
+
+同时配置多个渠道时，程序会向每个渠道都发送。原有企业微信群机器人仍可使用：
+
+Name | Value
+-|-
+`WECHAT_WEBHOOK_KEY` | 企业微信群机器人Webhook地址中`key=`后面的部分
 
 ## 5.开启actions
 
@@ -70,7 +92,9 @@ WECHAT_WEBHOOK_KEY | 企业微信群机器人 Webhook 地址里 key= 后面那�
 
 ## 成功了
 
-每天早上6:30将会自动进行签到。如果配置了 WECHAT_WEBHOOK_KEY，签到结果会推送到对应的企业微信群。tieba.yml 中的 workflow-keepalive job 会自动保持该定时工作流处于启用状态。
+工作流的计划触发时间设置为北京时间每天6:30。GitHub Actions的定时任务可能因平台排队而延迟，实际运行时间不是严格固定的。tieba.yml 中的 workflow-keepalive job 会自动保持该定时工作流处于启用状态。
+
+签到结果会发送到所有已配置的通知渠道。
 
 ## 2026-9-11
 

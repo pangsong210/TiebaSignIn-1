@@ -1,0 +1,99 @@
+"""Aggregate notification channels.
+
+Supported channels:
+- PushPlus: personal WeChat via an official account.
+- ServerChan: personal WeChat via the ServerChan service account.
+- WeCom group robot: preserved for existing repository users.
+"""
+
+import logging
+import os
+
+import requests
+
+import wechat_notify
+
+logger = logging.getLogger(__name__)
+
+PUSHPLUS_URL = "https://www.pushplus.plus/send"
+SERVERCHAN_URL = "https://sctapi.ftqq.com/{sendkey}.send"
+
+
+def send_pushplus(content: str, title: str = "贴吧签到结果") -> bool:
+    """Send a markdown notification to personal WeChat through PushPlus."""
+    token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+    if not token:
+        return False
+
+    payload = {
+        "token": token,
+        "title": title,
+        "content": content,
+        "template": "markdown",
+    }
+
+    try:
+        response = requests.post(PUSHPLUS_URL, json=payload, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        if data.get("code") != 200:
+            logger.error(
+                "PushPlus推送失败: code=%s msg=%s",
+                data.get("code"),
+                data.get("msg"),
+            )
+            return False
+        logger.info("PushPlus个人微信推送成功")
+        return True
+    except Exception as exc:
+        logger.error("PushPlus推送异常: %s", exc)
+        return False
+
+
+def send_serverchan(content: str, title: str = "贴吧签到结果") -> bool:
+    """Send a markdown notification to personal WeChat through ServerChan."""
+    sendkey = os.environ.get("SERVERCHAN_SENDKEY", "").strip()
+    if not sendkey:
+        return False
+
+    try:
+        response = requests.post(
+            SERVERCHAN_URL.format(sendkey=sendkey),
+            data={"title": title, "desp": content},
+            timeout=10,
+        )
+        response.raise_for_status()
+        data = response.json()
+        if data.get("code") != 0:
+            logger.error(
+                "ServerChan推送失败: code=%s message=%s",
+                data.get("code"),
+                data.get("message"),
+            )
+            return False
+        logger.info("ServerChan个人微信推送成功")
+        return True
+    except Exception as exc:
+        logger.error("ServerChan推送异常: %s", exc)
+        return False
+
+
+def send_all(content: str, title: str = "贴吧签到结果") -> bool:
+    """Send through every configured channel and report whether any succeeded."""
+    results: dict[str, bool] = {}
+
+    if os.environ.get("PUSHPLUS_TOKEN", "").strip():
+        results["PushPlus"] = send_pushplus(content, title)
+
+    if os.environ.get("SERVERCHAN_SENDKEY", "").strip():
+        results["ServerChan"] = send_serverchan(content, title)
+
+    if wechat_notify.get_webhook_key():
+        results["企业微信群机器人"] = wechat_notify.send_markdown(content)
+
+    if not results:
+        logger.info("未配置个人微信或企业微信通知渠道，跳过推送")
+        return False
+
+    logger.info("通知渠道结果: %s", results)
+    return any(results.values())
