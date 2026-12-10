@@ -29,8 +29,10 @@ def send_ntfy(content: str, title: str = "贴吧签到结果") -> bool:
         return False
 
     server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").strip().rstrip("/")
+    # HTTP headers cannot safely carry non-ASCII text through requests.
+    notification_title = title if title.isascii() else "Tieba Sign-In"
     headers = {
-        "Title": title,
+        "Title": notification_title,
         "Tags": "tieba",
         "Content-Type": "text/plain; charset=utf-8",
     }
