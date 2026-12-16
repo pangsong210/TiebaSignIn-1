@@ -151,7 +151,12 @@ def main() -> None:
     summary.append("================================")
     logger.info("\n".join(summary))
 
-    notify.send_all(build_wechat_content(total, stats))
+    # 多个 cron 时段兜底时，当天的后续重跑基本都是“已经签到”；
+    # 这种没有新签到的运行不再重复推送，避免一天收到多条通知。
+    if stats["success"] > 0 or stats["error"] > 0 or stats["shield"] > 0:
+        notify.send_all(build_wechat_content(total, stats))
+    else:
+        logger.info("本次没有新的签到（全部已签），跳过推送通知")
 
 
 if __name__ == "__main__":
