@@ -6,10 +6,10 @@ on:
     # the top of the hour; low-activity repos get the lowest priority.
     # Run off the hour and keep fallbacks across the morning
     # (China Standard Time, UTC+8).
-    - cron: '17 23 * * *'   # 07:17 CST
-    - cron: '43 0 * * *'    # 08:43 CST
-    - cron: '7 2 * * *'     # 10:07 CST
-    - cron: '37 5 * * *'    # 13:37 CST
+    - cron: '11 23 * * *'   # 07:11 CST
+    - cron: '19 0 * * *'    # 08:19 CST
+    - cron: '23 2 * * *'    # 10:23 CST
+    - cron: '29 5 * * *'    # 13:29 CST
   workflow_dispatch:
 
 jobs:
